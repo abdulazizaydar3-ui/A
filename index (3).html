@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hafıza Kartlarım</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135px, #991b1b 0%, #7f1d1d 100%);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      align-self: center;
+    }
+    h1 {
+      text-align: center;
+      color: #7f1d1d;
+      font-size: 22px;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+    .page {
+      display: flex;
+      flex-direction: column;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #ea580c;
+      border-radius: 10px;
+      box-sizing: border-box;
+      font-size: 16px;
+      outline: none;
+    }
+    .input-group input:focus {
+      border-color: #d97706;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 14px;
+      transition: all 0.2s ease;
+    }
+    .btn-success {
+      background: #eab308;
+      color: #451a03;
+      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.3);
+      margin-bottom: 20px;
+    }
+    .btn-success:active {
+      background: #ca8a04;
+    }
+    .navigation {
+      margin-top: 10px;
+      border-top: 1px solid #f3f4f6;
+      padding-top: 20px;
+    }
+    .btn-nav {
+      width: 100%;
+      background: #eab308;
+      color: #451a03;
+      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.3);
+    }
+    .btn-nav:active {
+      background: #ca8a04;
+    }
+    .card-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .flashcard {
+      flex: 1;
+      height: 80px;
+      background: #fef08a;
+      border: 2px solid #ca8a04;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #451a03;
+      cursor: pointer;
+      text-align: center;
+      padding: 5px;
+    }
+    .flashcard.flipped {
+      background: #eab308;
+      color: #ffffff;
+      border-color: #a16207;
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+    }
+    .btn-delete {
+      background: #dc2626;
+      color: white;
+      height: 80px;
+      padding: 0 15px;
+      font-size: 14px;
+    }
+    .btn-delete:active {
+      background: #991b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <div id="page-one" class="page">
+      <h1>Kart Ekleme Sayfası ➕</h1>
+      <div class="input-group">
+        <input type="text" id="input-front" placeholder="Ön Yüz (Soru/Kelime)">
+      </div>
+      <div class="input-group">
+        <input type="text" id="input-back" placeholder="Arka Yüz (Cevap/Anlamı)">
+      </div>
+      <button id="btn-save" class="btn-success">Kaydet</button>
+      <div class="navigation">
+        <button id="btn-go-to-two" class="btn-nav">Kartları Gör (Sayfa 2) ➡️</button>
+      </div>
+    </div>
+
+    <div id="page-two" class="page hidden">
+      <h1>Kartlarım (Sayfa 2) 🗂️</h1>
+      <div id="cards-container"></div>
+      <div class="navigation">
+        <button id="btn-go-to-one" class="btn-nav">⬅️ Kart Ekle (Sayfa 1)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let myCards = JSON.parse(localStorage.getItem('hafiza_kartlari')) || [];
+    const pageOne = document.getElementById('page-one');
+    const pageTwo = document.getElementById('page-two');
+    const btnGoToTwo = document.getElementById('btn-go-to-two');
+    const btnGoToOne = document.getElementById('btn-go-to-one');
+    const btnSave = document.getElementById('btn-save');
+    const inputFront = document.getElementById('input-front');
+    const inputBack = document.getElementById('input-back');
+    const cardsContainer = document.getElementById('cards-container');
+
+    btnGoToTwo.addEventListener('click', () => {
+      pageOne.classList.add('hidden');
+      pageTwo.classList.remove('hidden');
+      renderCards();
+    });
+
+    btnGoToOne.addEventListener('click', () => {
+      pageTwo.classList.add('hidden');
+      pageOne.classList.remove('hidden');
+    });
+
+    btnSave.addEventListener('click', () => {
+      const frontText = inputFront.value.trim();
+      const backText = inputBack.value.trim();
+      if (frontText === "" || backText === "") {
+        alert("Lütfen iki kutuyu da doldurun!");
+        return;
+      }
+      myCards.push({ id: Date.now(), front: frontText, back: backText });
+      localStorage.setItem('hafiza_kartlari', JSON.stringify(myCards));
+      inputFront.value = "";
+      inputBack.value = "";
+      alert("Kart başarıyla eklendi!");
+    });
+
+    function renderCards() {
+      cardsContainer.innerHTML = "";
+      if (myCards.length === 0) {
+        cardsContainer.innerHTML = "<p style='text-align:center; color:#7f8c8d; font-weight:bold;'>Henüz hiç kart eklemediniz.</p>";
+        return;
+      }
+      myCards.forEach(card => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'card-wrapper';
+        const cardEl = document.createElement('div');
+        cardEl.className = 'flashcard';
+        cardEl.innerText = card.front;
+        cardEl.addEventListener('click', () => {
+          cardEl.classList.toggle('flipped');
+          cardEl.innerText = cardEl.classList.contains('flipped') ? card.back : card.front;
+        });
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn-delete';
+        deleteBtn.innerText = 'Sil';
+        deleteBtn.addEventListener('click', () => {
+          myCards = myCards.filter(c => c.id !== card.id);
+          localStorage.setItem('hafiza_kartlari', JSON.stringify(myCards));
+          renderCards();
+        });
+        wrapper.appendChild(cardEl);
+        wrapper.appendChild(deleteBtn);
+        cardsContainer.appendChild(wrapper);
+      });
+    }
+  </script>
+</body>
+</html>
